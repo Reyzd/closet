@@ -1,13 +1,13 @@
 {
-  "name": "Clóset Compartido",
-  "short_name": "Clóset",
-  "description": "Los vestidos de las amigas, para prestárnoslos fácil.",
+  "name": "la unión · clóset de vestidos",
+  "short_name": "la unión",
+  "description": "Los vestidos y sets de las amigas, para prestárnoslos fácil.",
   "lang": "es-MX",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#FFF7FA",
-  "theme_color": "#B83B6B",
+  "background_color": "#ECECEA",
+  "theme_color": "#ECECEA",
   "icons": [
     {
       "src": "icon-192.png",
