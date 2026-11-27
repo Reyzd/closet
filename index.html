@@ -27,6 +27,7 @@
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--sans);overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
+[hidden]{display:none!important}
 :focus-visible{outline:2px solid var(--vino2);outline-offset:2px}
 
 /* ---------- Header ---------- */
@@ -252,7 +253,7 @@ function tarjeta(x,i){
 function pintar(){
   if(!cargado){$('grid').innerHTML=Array(6).fill('<div class="card sk"><div class="marco"></div><div class="l"></div><div class="l" style="width:45%"></div></div>').join('');return}
   const L=filtrados(),hay=F.talla||F.largo||F.q||!F.dispo;
-  $('conteo').textContent=L.length+(L.length===1?' vestido':' vestidos')+(F.dispo?' disponibles':'');
+  $('conteo').textContent=L.length+(L.length===1?' vestido':' vestidos')+(F.dispo?(L.length===1?' disponible':' disponibles'):'');
   $('limpiar').hidden=!(F.talla||F.largo||F.q);
   if(!ITEMS.length)$('grid').innerHTML=vacio('Tu clóset está vacío','Sube el primer vestido y empieza la magia.',true);
   else if(!L.length)$('grid').innerHTML=vacio('Nada por aquí','Prueba quitando algún filtro'+(F.dispo?' o ve también los prestados.':'.'),false,F.dispo?'<button class="chip" id="verTodos">Ver también prestados</button>':'');
