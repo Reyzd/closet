@@ -2,17 +2,21 @@
 <html>
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Clóset Compartido</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Clóset">
 <meta name="theme-color" content="#FFF7FA">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E👗%3C/text%3E%3C/svg%3E">
 <style>
   :root{--rosa:#B83B6B;--rosa2:#F7D6E0;--fondo:#FFF7FA;--texto:#2B1A21;--gris:#8A7480;}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--fondo);color:var(--texto)}
-  header{position:sticky;top:0;z-index:5;background:var(--fondo);padding:16px 16px 8px}
+  header{position:sticky;top:0;z-index:5;background:var(--fondo);padding:calc(16px + env(safe-area-inset-top)) 16px 8px}
   .top{display:flex;justify-content:space-between;align-items:center}
   h1{margin:0;font-size:22px;color:var(--rosa)}
   .yo{font-size:13px;color:var(--gris);background:#fff;border:1px solid var(--rosa2);border-radius:20px;padding:6px 12px;cursor:pointer}
@@ -33,11 +37,11 @@
   .info{padding:8px 10px 10px}
   .info b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .info span{font-size:12px;color:var(--gris)}
-  .fab{position:fixed;right:16px;bottom:20px;background:var(--rosa);color:#fff;border:0;border-radius:30px;padding:16px 22px;font-size:16px;font-weight:600;box-shadow:0 6px 18px rgba(184,59,107,.35);cursor:pointer;z-index:6}
+  .fab{position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));background:var(--rosa);color:#fff;border:0;border-radius:30px;padding:16px 22px;font-size:16px;font-weight:600;box-shadow:0 6px 18px rgba(184,59,107,.35);cursor:pointer;z-index:6}
   .vacio{text-align:center;color:var(--gris);padding:60px 24px;grid-column:1/-1}
   .modal{position:fixed;inset:0;background:rgba(43,26,33,.45);display:none;align-items:flex-end;justify-content:center;z-index:10}
   .modal.open{display:flex}
-  .hoja{background:#fff;width:100%;max-width:520px;max-height:92vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:20px}
+  .hoja{background:#fff;width:100%;max-width:520px;max-height:92vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom))}
   .hoja h2{margin:0 0 14px;font-size:19px}
   .cerrar{float:right;background:none;border:0;font-size:24px;color:var(--gris);cursor:pointer;line-height:1}
   label{display:block;font-size:13px;font-weight:600;margin:14px 0 6px}
@@ -105,6 +109,12 @@
 </div></div>
 
 <div class="toast" id="toast"></div>
+<div id="instalar" style="display:none;position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:8;background:#fff;border:1px solid var(--rosa2);border-radius:16px;padding:12px 14px;box-shadow:0 6px 18px rgba(184,59,107,.18);font-size:14px;align-items:center;gap:10px">
+  <img src="icon-192.png" alt="" style="width:40px;height:40px;border-radius:10px;flex:none">
+  <div style="flex:1" id="instTxt"></div>
+  <button id="instBtn" style="display:none;border:0;background:var(--rosa);color:#fff;border-radius:12px;padding:10px 14px;font-weight:600;font-size:14px">Instalar</button>
+  <button onclick="ocultarInstalar()" style="border:0;background:none;font-size:20px;color:var(--gris)" aria-label="Cerrar">×</button>
+</div>
 
 <script>
 let CFG={amigas:[],tallas:[],largos:[],estados:[]}, ITEMS=[], YO='', soloDisp=true, soloMios=false, fotoB64='', selTalla='', selLargo='';
@@ -129,6 +139,16 @@ async function api(fn,...args){
   try{r=await fetch(API,{method:'POST',body:JSON.stringify({fn,args}),redirect:'follow'})}catch(e){throw new Error('Sin conexión, intenta otra vez')}
   const j=await r.json(); if(!j.ok)throw new Error(j.error); return j.data;
 }
+
+// Instalación como app
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+const esApp=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+let promptInst=null;
+function ocultarInstalar(){document.getElementById('instalar').style.display='none';guardarLocal('noInst','1')}
+function mostrarInstalar(txt,boton){if(esApp||leerLocal('noInst'))return;document.getElementById('instTxt').innerHTML=txt;document.getElementById('instBtn').style.display=boton?'block':'none';document.getElementById('instalar').style.display='flex'}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptInst=e;mostrarInstalar('<b>Instala el Clóset</b><br>Queda como app en tu cel',true)});
+document.getElementById('instBtn').onclick=async()=>{if(!promptInst)return;promptInst.prompt();await promptInst.userChoice;promptInst=null;ocultarInstalar()};
+if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!esApp)setTimeout(()=>mostrarInstalar('<b>Instálala como app:</b> toca <b>Compartir</b> ⬆️ y luego <b>Agregar a inicio</b>',false),1500);
 
 api('iniciar').then(r=>{
   CFG=r.cfg;ITEMS=r.items;
