@@ -140,7 +140,6 @@ textarea.campo{resize:none}
 .btn:disabled{opacity:.55}
 .b1{background:var(--vino);color:#fff}
 .b2{background:#fff;color:var(--ink);border:1px solid var(--linea)}
-.wa{background:#1FAF5A;color:#fff}
 .bq{background:none;color:var(--rojo);font-weight:500;font-size:14px}
 .det-foto{width:100%;aspect-ratio:4/5;border-radius:var(--r);overflow:hidden;background:var(--blush);position:relative;margin-top:4px}
 .det-foto img{width:100%;height:100%;object-fit:cover}
@@ -291,8 +290,8 @@ function verDet(id){
     if(mia||yoLoTengo)acc+='<button class="btn b1" data-acc="Disponible|'+esc(x.duena)+'">✓ '+(mia?'Ya me lo devolvió':'Ya lo regresé')+'</button>';
   }else if(x.estado==='Disponible'){
     if(!mia&&YO){
-      acc+='<button class="btn wa" data-wa="'+esc(x.id)+'"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.5-.3Z"/></svg>Pedírselo a '+esc(x.duena)+'</button>';
-      acc+='<button class="btn b2" data-acc="Prestado|'+esc(YO)+'">Ya me lo prestó</button>';
+      acc+='<div class="aviso" style="background:var(--blush);color:var(--vino)">'+av(x.duena,'s')+'<span>¿Te gusta? Pídeselo a <b>'+esc(x.duena)+'</b>. Cuando te lo preste, márcalo aquí.</span></div>';
+      acc+='<button class="btn b1" data-acc="Prestado|'+esc(YO)+'">Ya me lo prestó</button>';
     }
     if(mia)acc+='<label class="l">¿Se lo prestaste a alguien?</label><div class="nombres">'+CFG.amigas.filter(n=>n!==YO).map(n=>'<button class="nom" data-acc="Prestado|'+esc(n)+'">'+av(n)+esc(n)+'</button>').join('')+'</div>';
   }else{
@@ -359,7 +358,6 @@ document.addEventListener('click',e=>{
   if(t.dataset.soy){YO=t.dataset.soy;guardar('yo',YO);cerrar();pintarYo();pintar();toast('¡Hola, '+YO+'! 👋');return}
   if(t.dataset.dev){e.stopPropagation();$('sheet').dataset.id=t.dataset.dev;const x=ITEMS.find(i=>i.id===t.dataset.dev);return accion('Disponible',x.duena,t)}
   if(t.dataset.acc){const [es,ti]=t.dataset.acc.split('|');return accion(es,ti,t)}
-  if(t.dataset.wa){const x=ITEMS.find(i=>i.id===t.dataset.wa);const m='¡Hola '+x.duena+'! 💕 Vi en el clóset tu '+(x.desc||'vestido').toLowerCase()+(x.color?' ('+x.color.toLowerCase()+')':'')+', talla '+(x.talla||'')+'. ¿Me lo prestas?';window.open('https://wa.me/?text='+encodeURIComponent(m),'_blank');return}
   if(t.dataset.borrar){const id=t.dataset.borrar;$('sheet').querySelector('.mas').innerHTML='<p style="margin:12px 0 0;font-size:14px">¿Seguro? Se borra para todas.</p><button class="btn b1" style="background:var(--rojo)" data-borrarya="'+esc(id)+'">Sí, eliminar</button><button class="btn b2" data-cerrar>Mejor no</button>';return}
   if(t.dataset.borrarya){t.disabled=true;api('eliminar',t.dataset.borrarya).then(r=>{ITEMS=r;cerrar();pintar();toast('Eliminado')}).catch(fallo);return}
   if(t.id==='fFoto')return $('fArchivo').click();
