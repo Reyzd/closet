@@ -141,6 +141,14 @@ textarea.campo{resize:none}
 .b1{background:var(--vino);color:#fff}
 .b2{background:#fff;color:var(--ink);border:1px solid var(--linea)}
 .bq{background:none;color:var(--rojo);font-weight:500;font-size:14px}
+.wa{background:#1FAF5A;color:#fff}
+.telbox{display:flex;align-items:center;border:1px solid var(--linea);background:#fff;border-radius:14px;overflow:hidden}
+.telbox span{padding:13px 4px 13px 14px;color:var(--suave);font-weight:500}
+.telbox input{border:0;outline:0;flex:1;padding:13px 14px 13px 4px;font-size:18px;letter-spacing:.02em;background:none}
+.miwa{display:flex;align-items:center;gap:12px;background:#fff;border-radius:18px;padding:12px 14px;box-shadow:var(--sombra);margin:4px 0 22px;font-size:14px}
+.miwa .ic{width:38px;height:38px;border-radius:50%;background:#E3F5EA;color:#1FAF5A;display:grid;place-items:center;flex:none}
+.miwa .tx{flex:1}.miwa small{display:block;color:var(--suave);font-size:12.5px}
+.miwa button{border:0;background:none;color:var(--vino);font-weight:600;font-size:14px;padding:6px}
 .det-foto{width:100%;aspect-ratio:4/5;border-radius:var(--r);overflow:hidden;background:var(--blush);position:relative;margin-top:4px}
 .det-foto img{width:100%;height:100%;object-fit:cover}
 .det-foto .estado{left:12px;top:12px;font-size:12px;padding:6px 11px}
@@ -208,7 +216,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const guardar=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const leer=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
-let CFG={amigas:[],tallas:[],largos:[],estados:[]},ITEMS=[],YO=leer('yo'),vista='explorar',cargado=false;
+let TELS={},CFG={amigas:[],tallas:[],largos:[],estados:[]},ITEMS=[],YO=leer('yo'),vista='explorar',cargado=false;
 const F={dispo:true,talla:'',largo:'',q:''};
 
 function api(fn,...args){
@@ -223,6 +231,20 @@ function foto(id,w){return id?'https://drive.google.com/thumbnail?id='+encodeURI
 function img(id,w){return id?'<img src="'+foto(id,w)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=\'https://lh3.googleusercontent.com/d/'+encodeURIComponent(id)+'=w'+(w||700)+'\'">':'<div class="vacia">'+vestidoSvg(46)+'</div>'}
 function vestidoSvg(s){return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M9 2.5 9.5 7 8 11 4.5 21h15L16 11l-1.5-4L15 2.5"/><path d="M9.5 7c1.5 1 3.5 1 5 0M8 11h8"/></svg>'}
 function swatch(c){const v=COLORES[c];return v?'<span class="dot" style="background:'+v+'"></span>':''}
+const WA_SVG='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.5-.3Z"/></svg>';
+function telBonito(t){t=String(t||'');const n=t.startsWith('52')?t.slice(2):t;return (t.startsWith('52')?'+52 ':'+')+n.replace(/(\d{2})(\d{4})(\d{4})$/,'$1 $2 $3')}
+function hojaTel(primera){
+  const actual=TELS[YO]||'',local=actual.startsWith('52')?actual.slice(2):actual;
+  abrir('<h2>'+(primera?'¿Nos pasas tu WhatsApp?':'Tu WhatsApp')+'</h2><p class="lead">Así cuando una amiga quiera uno de tus vestidos, le abre directo tu chat. Es opcional y solo lo usa la app.</p>'+
+    '<label class="l" for="tTel">Número a 10 dígitos</label><div class="telbox"><span>+52</span><input id="tTel" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="14" placeholder="55 1234 5678" value="'+esc(local)+'"></div>'+
+    '<button class="btn b1" data-telok>Guardar</button>'+(actual?'<button class="btn bq" data-telborrar>Quitar mi número</button>':'<button class="btn b2" data-cerrar>Ahora no</button>'));
+}
+function guardarTel(v,b){
+  const d=String(v||'').replace(/\D/g,'');
+  if(v&&d.length!==10&&!(d.length>=11&&d.length<=15))return toast('Revisa el número: son 10 dígitos');
+  if(b)b.disabled=true;
+  api('guardarTel',YO,d).then(r=>{TELS=r;cerrar();pintar();toast(d?'¡Listo! Ya te pueden escribir 💬':'Quitamos tu número')}).catch(fallo);
+}
 function clsEstado(e){return 'e-'+String(e).split(' ')[0]}
 function txtEstado(x){return x.estado==='Prestado'?(x.tiene===YO?'Lo tienes tú':'Lo tiene '+x.tiene):x.estado==='En tintorería'?'Tintorería':x.estado==='Necesita arreglo'?'En arreglo':'Disponible'}
 
@@ -264,7 +286,8 @@ function fila(x,boton){return '<div class="fila" data-id="'+esc(x.id)+'" role="b
 function pintarMio(){
   if(!YO){$('vMio').innerHTML=vacio('¿Quién eres?','Elige tu nombre para ver tu clóset.',false,'<button class="chip on" data-yo>Elegir mi nombre</button>');return}
   const traigo=ITEMS.filter(x=>x.tiene===YO&&x.duena!==YO&&x.estado==='Prestado'),mios=ITEMS.filter(x=>x.duena===YO),fuera=mios.filter(x=>x.estado==='Prestado');
-  let h='';
+  let h=TELS[YO]?'<div class="miwa"><div class="ic">'+WA_SVG+'</div><div class="tx"><b>Tu WhatsApp</b><small>'+esc(telBonito(TELS[YO]))+'</small></div><button data-tel>Cambiar</button></div>'
+    :'<div class="miwa"><div class="ic">'+WA_SVG+'</div><div class="tx"><b>Agrega tu WhatsApp</b><small>Para que te pidan tus vestidos directo</small></div><button data-tel>Agregar</button></div>';
   if(traigo.length)h+='<div class="seccion"><h2>Lo que traes prestado <span>'+traigo.length+'</span></h2><p class="sub">Cuando lo regreses, márcalo aquí.</p>'+traigo.map(x=>fila(x,'<button class="btnmini" data-dev="'+esc(x.id)+'">Ya lo regresé</button>')).join('')+'</div>';
   h+='<div class="seccion"><h2>Mis vestidos <span>'+mios.length+(fuera.length?' · '+fuera.length+' prestados':'')+'</span></h2>';
   h+=mios.length?'<div class="grid">'+mios.map(tarjeta).join('')+'</div>':vacio('Aún no subes vestidos','Sube los que quieras compartir con tus amigas.',true);
@@ -290,8 +313,13 @@ function verDet(id){
     if(mia||yoLoTengo)acc+='<button class="btn b1" data-acc="Disponible|'+esc(x.duena)+'">✓ '+(mia?'Ya me lo devolvió':'Ya lo regresé')+'</button>';
   }else if(x.estado==='Disponible'){
     if(!mia&&YO){
-      acc+='<div class="aviso" style="background:var(--blush);color:var(--vino)">'+av(x.duena,'s')+'<span>¿Te gusta? Pídeselo a <b>'+esc(x.duena)+'</b>. Cuando te lo preste, márcalo aquí.</span></div>';
-      acc+='<button class="btn b1" data-acc="Prestado|'+esc(YO)+'">Ya me lo prestó</button>';
+      if(TELS[x.duena]){
+        acc+='<button class="btn wa" data-wa="'+esc(x.id)+'">'+WA_SVG+'Pedírselo a '+esc(x.duena)+'</button>';
+        acc+='<button class="btn b2" data-acc="Prestado|'+esc(YO)+'">Ya me lo prestó</button>';
+      }else{
+        acc+='<div class="aviso" style="background:var(--blush);color:var(--vino)">'+av(x.duena,'s')+'<span>¿Te gusta? Pídeselo a <b>'+esc(x.duena)+'</b>. Cuando te lo preste, márcalo aquí.</span></div>';
+        acc+='<button class="btn b1" data-acc="Prestado|'+esc(YO)+'">Ya me lo prestó</button>';
+      }
     }
     if(mia)acc+='<label class="l">¿Se lo prestaste a alguien?</label><div class="nombres">'+CFG.amigas.filter(n=>n!==YO).map(n=>'<button class="nom" data-acc="Prestado|'+esc(n)+'">'+av(n)+esc(n)+'</button>').join('')+'</div>';
   }else{
@@ -355,7 +383,11 @@ document.addEventListener('click',e=>{
   if(t.id==='verTodos'){F.dispo=false;pintarFiltros();pintar();return}
   if(t.id==='fab'||t.matches('[data-subir]'))return hojaSubir();
   if(t.id==='yoBtn'||t.matches('[data-yo]'))return hojaQuien(false);
-  if(t.dataset.soy){YO=t.dataset.soy;guardar('yo',YO);cerrar();pintarYo();pintar();toast('¡Hola, '+YO+'! 👋');return}
+  if(t.dataset.soy){YO=t.dataset.soy;guardar('yo',YO);pintarYo();pintar();if(!TELS[YO]&&!leer('noTel'+YO)){hojaTel(true);guardar('noTel'+YO,'1')}else{cerrar();toast('¡Hola, '+YO+'! 👋')}return}
+  if(t.matches('[data-tel]'))return hojaTel(false);
+  if(t.matches('[data-telok]'))return guardarTel($('tTel').value,t);
+  if(t.matches('[data-telborrar]'))return guardarTel('',t);
+  if(t.dataset.wa){const x=ITEMS.find(i=>i.id===t.dataset.wa);const tel=TELS[x.duena];if(!tel)return;const m='¡Hola '+x.duena+'! 💕 Vi en el clóset tu '+(x.desc||'vestido').toLowerCase()+(x.color?' ('+x.color.toLowerCase()+')':'')+', talla '+(x.talla||'')+'. ¿Me lo prestas?';const u='https://wa.me/'+tel+'?text='+encodeURIComponent(m);const w=window.open(u,'_blank');if(!w)location.href=u;return}
   if(t.dataset.dev){e.stopPropagation();$('sheet').dataset.id=t.dataset.dev;const x=ITEMS.find(i=>i.id===t.dataset.dev);return accion('Disponible',x.duena,t)}
   if(t.dataset.acc){const [es,ti]=t.dataset.acc.split('|');return accion(es,ti,t)}
   if(t.dataset.borrar){const id=t.dataset.borrar;$('sheet').querySelector('.mas').innerHTML='<p style="margin:12px 0 0;font-size:14px">¿Seguro? Se borra para todas.</p><button class="btn b1" style="background:var(--rojo)" data-borrarya="'+esc(id)+'">Sí, eliminar</button><button class="btn b2" data-cerrar>Mejor no</button>';return}
@@ -367,11 +399,12 @@ document.addEventListener('click',e=>{
   if(t.id==='fGuardar')return subir();
   if(t.dataset.id&&(t.classList.contains('card')||t.classList.contains('fila')))return verDet(t.dataset.id);
 });
+document.addEventListener('keydown',e=>{if(e.target.id==='tTel'&&e.key==='Enter'){e.preventDefault();guardarTel(e.target.value)}});
 document.addEventListener('change',e=>{if(e.target.id==='fArchivo'&&e.target.files[0])leerFoto(e.target.files[0])});
 $('velo').onclick=()=>{if(!$('sheet').querySelector('.x[hidden]'))cerrar()};
 let tq;$('q').addEventListener('input',e=>{clearTimeout(tq);tq=setTimeout(()=>{F.q=e.target.value;pintar()},150)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('open')&&!$('sheet').querySelector('.x[hidden]'))cerrar()});
-function recargar(){api('listar').then(r=>{ITEMS=r;if(!$('sheet').classList.contains('open'))pintar()}).catch(()=>{})}
+function recargar(){api('iniciar').then(r=>{ITEMS=r.items;TELS=r.tels||{};if(!$('sheet').classList.contains('open'))pintar()}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cargado)recargar()});
 
 /* ---------- Instalar ---------- */
@@ -385,7 +418,7 @@ if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!esApp)setTimeout(()=>verInst(
 
 /* ---------- Inicio ---------- */
 pintarYo();pintar();
-api('iniciar').then(r=>{CFG=r.cfg;ITEMS=r.items;cargado=true;if(CFG.amigas.indexOf(YO)<0)YO='';pintarYo();pintarFiltros();pintar();if(!YO)hojaQuien(true)})
+api('iniciar').then(r=>{CFG=r.cfg;ITEMS=r.items;TELS=r.tels||{};cargado=true;if(CFG.amigas.indexOf(YO)<0)YO='';pintarYo();pintarFiltros();pintar();if(!YO)hojaQuien(true)})
   .catch(e=>{$('grid').innerHTML=vacio('No pudimos cargar el clóset','Revisa tu internet e intenta de nuevo.',false,'<button class="chip on" onclick="location.reload()">Reintentar</button>')});
 }
 </script>
