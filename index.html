@@ -164,8 +164,19 @@ label.l{display:block;font-size:12px;font-weight:600;letter-spacing:.1em;text-tr
 label.l span{font-weight:400;letter-spacing:0;text-transform:none}
 .campo{width:100%;border:0;background:#fff;border-radius:16px;padding:14px 16px;font-size:16px}
 textarea.campo{resize:none}
-.op.err .chip{box-shadow:0 0 0 1.5px #C9A0A0}
-.seg{display:grid;grid-template-columns:1fr 1fr;background:#E0E0DD;border-radius:16px;padding:4px;gap:4px}
+.op.err .chip,.tl.err .chip{box-shadow:0 0 0 1.5px #C9A0A0}
+.tl .op+.subl{margin-top:12px}
+.subl{font-size:12px;color:var(--mute);margin:0 2px 8px}
+.panel .editar{position:absolute;right:16px;top:18px;z-index:2}
+.panel h2.conedit{padding-right:96px}
+.perfil{text-align:center;margin:8px 0 6px}
+.perfil .av.xl{width:84px;height:84px;font-size:32px;margin:0 auto 10px}
+.perfil h2{margin-bottom:10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0 4px}
+.stats div{background:#fff;border-radius:18px;padding:12px 6px;text-align:center;font-size:12.5px;color:var(--mute)}
+.stats b{display:block;font-family:var(--serif);font-size:26px;color:var(--ink);font-weight:400;line-height:1.1}
+.telbox select{border:0;background:var(--soft);border-radius:12px;margin:6px 0 6px 6px;padding:8px 6px;font-size:15px;max-width:122px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:#E0E0DD;border-radius:16px;padding:4px;gap:4px}
 .seg button{border:0;background:none;border-radius:12px;padding:11px;font-weight:500;font-size:15px;color:var(--mute);display:flex;align-items:center;justify-content:center;gap:8px}
 .seg button.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.08)}
 .colores{display:grid;grid-template-columns:repeat(auto-fill,minmax(60px,1fr));gap:10px}
@@ -251,10 +262,13 @@ const LOGO_FILL='M63 0H137V-739H63Z M242 -272C242 -109 367 13 535 13C628 13 688 
 const LOGO_U='M 1113 -330 C 1153 -420 1198 -520 1221 -545 C 1231 -480 1185 -200 1231 -80 C 1268 18 1383 10 1448 -190 C 1485 -310 1505 -470 1499 -545 C 1483 -430 1475 -170 1533 -55 C 1573 20 1663 10 1753 -150';
 const COLORES={Negro:'#1F1D1C',Blanco:'#FFFFFF',Beige:'#E6D5C0',Nude:'#E9C3B0',Rosa:'#F1B5C6',Fucsia:'#D9367A',Rojo:'#C42638',Vino:'#6B1E33',Lila:'#C7B2E3',Morado:'#6E4A9E',Celeste:'#A9CDEB',Azul:'#2F5FA7',Marino:'#1C2A4D',Verde:'#4F8A5B',Olivo:'#7A7A45',Amarillo:'#F2CE58',Naranja:'#EE8A3A',Café:'#7B5236',Dorado:'linear-gradient(135deg,#F7E08A,#C9A23A 55%,#F3DB86)',Plateado:'linear-gradient(135deg,#F4F4F4,#B9BCC2 55%,#EDEDED)',Estampado:'conic-gradient(#F1B5C6 0 25%,#A9CDEB 0 50%,#F2CE58 0 75%,#4F8A5B 0)'};
 const AVC=['#2F2F2F','#6E5644','#8C7B6B','#4F5B5A','#A08C7A','#5B5148','#7D8A86','#3F4A57','#9B8573','#55504A','#86786C','#6A6F72','#A6917F','#4A4038','#77706A'];
-const TIPOS=['Vestido','Set'];
+const TIPOS=['Vestido','Set','Jumper'];
+const PLURAL={Vestido:['vestido','vestidos'],Set:['set','sets'],Jumper:['jumper','jumpers']};
+const PAISES=[['🇲🇽','México','52'],['🇺🇸','EE.UU. / Canadá','1'],['🇪🇸','España','34'],['🇮🇱','Israel','972'],['🇨🇴','Colombia','57'],['🇦🇷','Argentina','54'],['🇨🇱','Chile','56'],['🇵🇪','Perú','51'],['🇻🇪','Venezuela','58'],['🇬🇹','Guatemala','502'],['🇨🇷','Costa Rica','506'],['🇵🇦','Panamá','507'],['🇧🇷','Brasil','55'],['🇬🇧','Reino Unido','44'],['🇫🇷','Francia','33'],['🇮🇹','Italia','39'],['🇩🇪','Alemania','49']];
 const IC={
   todo:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>',
   Vestido:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M9 2.5 9.5 7 8 11 4.5 21h15L16 11l-1.5-4L15 2.5"/><path d="M9.5 7c1.5 1 3.5 1 5 0M8 11h8"/></svg>',
+  Jumper:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M8.5 3 9 6.5 7.5 11 6.5 21h4l1.5-8 1.5 8h4l-1-10-1.5-4.5.5-3.5"/><path d="M9 6.5c1.8 1 4.2 1 6 0M7.5 11h9"/></svg>',
   Set:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M8 3h8l2.5 3-2 1.5V10h-9V7.5l-2-1.5z"/><path d="M7.5 13h9l2 8h-13z"/></svg>'
 };
 const $=id=>document.getElementById(id);
@@ -276,11 +290,20 @@ function av(n,cls){const i=Math.max(0,CFG.amigas.indexOf(n));return '<div class=
 function foto(id,w){return 'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w'+(w||700)}
 function img(id,w){return id?'<img src="'+foto(id,w)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=\'https://lh3.googleusercontent.com/d/'+encodeURIComponent(id)+'=w'+(w||700)+'\'">':'<div class="vacia">'+IC.Vestido.replace(/26/g,'44')+'</div>'}
 function swatch(c){const v=COLORES[c];return v?'<span class="dot" style="background:'+v+'"></span>':''}
-function tipo(x){return x.tipo==='Set'?'Set':'Vestido'}
+function tipo(x){return TIPOS.indexOf(x.tipo)>=0?x.tipo:'Vestido'}
+const esNum=t=>/^\d+$/.test(String(t));
+const tLetra=()=>CFG.tallas.filter(t=>!esNum(t)),tNum=()=>CFG.tallas.filter(esNum);
+function fotosDe(x){return (x.fotos&&x.fotos.length)?x.fotos:(x.foto?[x.foto]:[])}
 function clsEstado(e){return 'e-'+String(e).split(' ')[0]}
 function txtEstado(x){return x.estado==='Prestado'?(x.tiene===YO?'Lo tienes tú':'Lo tiene '+x.tiene):x.estado==='En tintorería'?'En tintorería':x.estado==='Necesita arreglo'?'En arreglo':'Disponible'}
 const WA_SVG='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.5-.3Z"/></svg>';
-function telBonito(t){t=String(t||'');const n=t.startsWith('52')?t.slice(2):t;return (t.startsWith('52')?'+52 ':'+')+n.replace(/(\d{2})(\d{4})(\d{4})$/,'$1 $2 $3')}
+function parseTel(t){t=String(t||'');const p=PAISES.map(x=>x[2]).sort((a,b)=>b.length-a.length).find(c=>t.startsWith(c)&&t.length>c.length+5);return p?{code:p,local:t.slice(p.length)}:{code:'52',local:t}}
+function telBonito(t){const {code,local}=parseTel(t);return '+'+code+' '+local.replace(/\B(?=(\d{4})+(?!\d))/g,' ')}
+function telForm(){
+  const {code,local}=parseTel(TELS[YO]||'');
+  return '<label class="l" for="tTel">Tu WhatsApp</label><div class="telbox"><select id="tPais" aria-label="País">'+PAISES.map(([f,n,c])=>'<option value="'+c+'"'+(c===code?' selected':'')+'>'+f+' +'+c+'</option>').join('')+'</select>'+
+    '<input id="tTel" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="16" placeholder="'+(code==='52'?'55 1234 5678':'Número')+'" value="'+esc(TELS[YO]?local:'')+'"></div>';
+}
 
 function dias(x){if(!x.desde)return -1;const d=new Date(x.desde);if(isNaN(d))return -1;return Math.floor((Date.now()-d.getTime())/864e5)}
 function hace(x){const n=dias(x);return n<0?'':n===0?'desde hoy':n===1?'desde ayer':'desde hace '+n+' días'}
@@ -311,10 +334,10 @@ function pintarYo(){
   const b=$('yoBtn');b.innerHTML=YO?av(YO):'<div class="av" style="background:#C9C9C5">?</div>';
 }
 function pintarFiltros(){
-  $('cats').innerHTML=[['','Todo',IC.todo],['Vestido','Vestidos',IC.Vestido],['Set','Sets',IC.Set]].map(([v,t,i])=>'<button class="cat'+(F.tipo===v?' on':'')+'" data-tipo="'+v+'"><i>'+i+'</i>'+t+'</button>').join('');
+  $('cats').innerHTML=[['','Todo',IC.todo],['Vestido','Vestidos',IC.Vestido],['Set','Sets',IC.Set],['Jumper','Jumpers',IC.Jumper]].map(([v,t,i])=>'<button class="cat'+(F.tipo===v?' on':'')+'" data-tipo="'+v+'"><i>'+i+'</i>'+t+'</button>').join('');
   const c=(k,v,t)=>'<button class="chip'+(F[k]===v?' on':'')+'" data-k="'+k+'" data-v="'+esc(v)+'">'+t+'</button>';
   $('filtros').innerHTML='<button class="chip'+(F.dispo?' on':'')+'" data-k="dispo">Disponibles</button><span class="sep"></span>'+
-    CFG.tallas.map(t=>c('talla',t,t)).join('')+'<span class="sep"></span>'+CFG.largos.map(l=>c('largo',l,l)).join('');
+    tLetra().map(t=>c('talla',t,t)).join('')+'<span class="sep"></span>'+tNum().map(t=>c('talla',t,t)).join('')+'<span class="sep"></span>'+CFG.largos.map(l=>c('largo',l,l)).join('');
 }
 function filtrados(){
   const q=F.q.trim().toLowerCase();
@@ -331,10 +354,10 @@ function tarjeta(x,i){
 }
 function pintar(){
   if(!cargado){$('grid').innerHTML=Array(6).fill('<div class="card sk"><div class="marco"></div><div class="l"></div><div class="l" style="width:45%"></div></div>').join('');return}
-  const L=filtrados(),n=L.length,pal=F.tipo==='Set'?(n===1?' set':' sets'):F.tipo==='Vestido'?(n===1?' vestido':' vestidos'):(n===1?' prenda':' prendas');
+  const L=filtrados(),n=L.length,pal=' '+(PLURAL[F.tipo]||['prenda','prendas'])[n===1?0:1];
   $('conteo').textContent=n+pal+(F.dispo?(n===1?' disponible':' disponibles'):'');
   $('limpiar').hidden=!(F.talla||F.largo||F.q||F.tipo);
-  if(!ITEMS.length)$('grid').innerHTML=vacio('El clóset está vacío','Sube el primer vestido o set.',true);
+  if(!ITEMS.length)$('grid').innerHTML=vacio('El clóset está vacío','Sube el primer vestido, set o jumper.',true);
   else if(!n)$('grid').innerHTML=vacio('Nada por aquí','Prueba quitando algún filtro'+(F.dispo?' o ve también los prestados.':'.'),false,F.dispo?'<button class="chip" id="verTodos">Ver también prestados</button>':'');
   else $('grid').innerHTML=L.map(tarjeta).join('');
   $('nPrest').textContent=ITEMS.filter(x=>x.estado==='Prestado').length||'';
@@ -347,11 +370,11 @@ function pintarMio(){
   if(!YO){$('vMio').innerHTML=vacio('¿Quién eres?','Elige tu nombre para ver tu clóset.',false,'<button class="chip on" data-yo>Elegir mi nombre</button>');return}
   const traigo=ITEMS.filter(x=>x.tiene===YO&&x.duena!==YO&&x.estado==='Prestado'),mios=ITEMS.filter(x=>x.duena===YO),fuera=mios.filter(x=>x.estado==='Prestado');
   let h='<div class="titulo">Hola, '+esc(YO)+'</div>';
-  h+=TELS[YO]?'<div class="miwa"><div class="ic">'+WA_SVG+'</div><div class="tx"><b>Tu WhatsApp</b><small>'+esc(telBonito(TELS[YO]))+'</small></div><button data-tel>Cambiar</button></div>'
-    :'<div class="miwa"><div class="ic">'+WA_SVG+'</div><div class="tx"><b>Agrega tu WhatsApp</b><small>Para que te pidan tus vestidos directo</small></div><button data-tel>Agregar</button></div>';
+  h+=TELS[YO]?'<div class="miwa"><div class="ic">'+WA_SVG+'</div><div class="tx"><b>Tu WhatsApp</b><small>'+esc(telBonito(TELS[YO]))+'</small></div><button data-perfil>Cambiar</button></div>'
+    :'<div class="miwa"><div class="ic">'+WA_SVG+'</div><div class="tx"><b>Agrega tu WhatsApp</b><small>Para que te pidan tus cosas directo</small></div><button data-perfil>Agregar</button></div>';
   if(traigo.length)h+='<div class="seccion"><h2>Lo que traes prestado</h2>'+traigo.map(x=>fila(x,'<button class="btnmini" data-dev="'+esc(x.id)+'">Ya lo regresé</button>')).join('')+'</div>';
-  h+='<div class="seccion"><h2>Mis vestidos y sets <span style="font-weight:400;letter-spacing:0;text-transform:none">· '+mios.length+(fuera.length?' · '+fuera.length+' prestados':'')+'</span></h2>';
-  h+=mios.length?'<div class="grid">'+mios.map(tarjeta).join('')+'</div>':vacio('Aún no subes nada','Sube los vestidos y sets que quieras compartir.',true);
+  h+='<div class="seccion"><h2>Lo que subí <span style="font-weight:400;letter-spacing:0;text-transform:none">· '+mios.length+(fuera.length?' · '+fuera.length+' prestados':'')+'</span></h2>';
+  h+=mios.length?'<div class="grid">'+mios.map(tarjeta).join('')+'</div>':vacio('Aún no subes nada','Sube los vestidos, sets y jumpers que quieras compartir.',true);
   $('vMio').innerHTML=h+'</div>';
 }
 function cambiarVista(v){
@@ -372,16 +395,22 @@ function hojaQuien(obligatorio){
   if(obligatorio)$('sheet').querySelector('.x').hidden=true;
 }
 function hojaTel(primera){
-  const a=TELS[YO]||'',local=a.startsWith('52')?a.slice(2):a;
-  abrir('<h2>'+(primera?'¿Nos pasas tu WhatsApp?':'Tu WhatsApp')+'</h2><p class="lead">Así cuando una amiga quiera algo tuyo, le abre directo tu chat. Es opcional.</p>'+
-    '<label class="l" for="tTel">Número a 10 dígitos</label><div class="telbox"><span>+52</span><input id="tTel" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="14" placeholder="55 1234 5678" value="'+esc(local)+'"></div>'+
-    '<button class="btn b1" data-telok>Guardar</button>'+(a?'<button class="btn bq" data-telborrar>Quitar mi número</button>':'<button class="btn b2" data-cerrar>Ahora no</button>'));
+  abrir('<h2>'+(primera?'¿Nos pasas tu WhatsApp?':'Tu WhatsApp')+'</h2><p class="lead">Así cuando una amiga quiera algo tuyo, le abre directo tu chat. Es opcional. Si no es de México, cambia el país.</p>'+telForm()+
+    '<button class="btn b1" data-telok>Guardar</button>'+(TELS[YO]?'<button class="btn bq" data-telborrar>Quitar mi número</button>':'<button class="btn b2" data-cerrar>Ahora no</button>'));
+}
+function hojaPerfil(){
+  if(!YO)return hojaQuien(false);
+  const mios=ITEMS.filter(x=>x.duena===YO),presto=mios.filter(x=>x.estado==='Prestado').length,traigo=ITEMS.filter(x=>x.tiene===YO&&x.duena!==YO&&x.estado==='Prestado').length;
+  abrir('<div class="perfil">'+av(YO,'xl')+'<h2>'+esc(YO)+'</h2><button class="chip" data-yo>No soy '+esc(YO)+' · cambiar</button></div>'+
+    '<div class="stats"><div><b>'+mios.length+'</b>subidos</div><div><b>'+presto+'</b>prestados</div><div><b>'+traigo+'</b>traes</div></div>'+
+    telForm()+'<button class="btn b1" data-telok>Guardar WhatsApp</button>'+(TELS[YO]?'<button class="btn bq" data-telborrar>Quitar mi número</button>':'')+
+    '<button class="btn b2" data-irmio>Ver lo que subí</button>');
 }
 function guardarTel(v,b){
-  const d=String(v||'').replace(/\D/g,'');
-  if(v&&d.length!==10&&!(d.length>=11&&d.length<=15))return toast('Revisa el número: son 10 dígitos');
+  const loc=String(v||'').replace(/\D/g,''),code=($('tPais')||{}).value||'52';
+  if(loc&&(code==='52'?loc.length!==10:(loc.length<6||loc.length>13)))return toast(code==='52'?'Revisa el número: son 10 dígitos':'Revisa el número');
   if(b)b.disabled=true;
-  api('guardarTel',YO,d).then(r=>{TELS=r;cerrar();pintar();toast(d?'Listo, ya te pueden escribir':'Quitamos tu número')}).catch(fallo);
+  api('guardarTel',YO,loc?code+loc:'').then(r=>{TELS=r;cerrar();pintar();toast(loc?'Listo, ya te pueden escribir':'Quitamos tu número')}).catch(fallo);
 }
 
 /* ---------- Detalle ---------- */
@@ -416,9 +445,10 @@ function verDet(id){
   }
   $('det').innerHTML='<button class="atras glass" data-atras aria-label="Regresar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>'+
     (fs.length>1?'<div class="contador glass" id="cont">1 / '+fs.length+'</div><div class="foto carr" id="carr">'+fs.map(f=>'<div>'+img(f,1200)+'</div>').join('')+'</div>':'<div class="foto">'+img(x.foto,1200)+'</div>')+'<div class="panel glass">'+
-    '<h2>'+esc(x.desc||tipo(x))+'</h2>'+
+    (mia?'<button class="pill editar" data-editar><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Editar</button>':'')+
+    '<h2'+(mia?' class="conedit"':'')+'>'+esc(x.desc||tipo(x))+'</h2>'+
     '<div class="duena">'+av(x.duena,'s')+'<span>'+(mia?'Es tuyo':'De '+esc(x.duena))+' · '+esc(txtEstado(x))+'</span></div>'+
-    '<div class="tallas">'+CFG.tallas.map(t=>'<span'+(t===x.talla?' class="on"':'')+'>'+esc(t)+'</span>').join('')+'</div>'+
+    '<div class="tallas">'+(esNum(x.talla)?tNum():tLetra()).map(t=>'<span'+(t===x.talla?' class="on"':'')+'>'+esc(t)+'</span>').join('')+'</div>'+
     '<div class="tags"><span class="tag">'+esc(tipo(x))+'</span>'+(x.largo?'<span class="tag">'+esc(x.largo)+'</span>':'')+(x.color?'<span class="tag">'+swatch(x.color)+esc(x.color)+'</span>':'')+'</div>'+
     (x.coment?'<div class="nota">'+esc(x.coment)+'</div>':'')+acc+'</div>';
   $('det').scrollTop=0;$('det').classList.add('open');
@@ -426,22 +456,26 @@ function verDet(id){
 }
 
 /* ---------- Subir ---------- */
-const S={fotos:[],tipo:'Vestido',talla:'',largo:'',color:''};const MAXF=6;
-function hojaSubir(){
+const S={fotos:[],tipo:'Vestido',talla:'',largo:'',color:''};const MAXF=6;let EDIT='';
+function hojaSubir(x){
   if(!YO)return hojaQuien(true);
-  Object.assign(S,{fotos:[],tipo:'Vestido',talla:'',largo:'',color:''});
-  abrir('<h2>Subir al clóset</h2><p class="lead">Foto y talla, y listo. Lo demás es opcional.</p>'+
-    '<div class="seg" id="fTipo">'+TIPOS.map(t=>'<button data-v="'+t+'"'+(t==='Vestido'?' class="on"':'')+'>'+IC[t].replace(/26/g,'20')+t+'</button>').join('')+'</div>'+
-    '<div style="height:14px"></div><button class="subefoto" id="fFoto"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><b>Agrega fotos</b><small>Toma o elige de tu galería, hasta 6</small></button>'+
-    '<div class="galeria" id="fGal" hidden></div><p class="hint" id="fHint" hidden>La primera foto es la portada. Puedes agregar hasta 6.</p>'+
+  EDIT=x?x.id:'';
+  Object.assign(S,x?{fotos:fotosDe(x).map(id=>({id,url:foto(id,400)})),tipo:tipo(x),talla:x.talla||'',largo:x.largo||'',color:x.color||''}:{fotos:[],tipo:'Vestido',talla:'',largo:'',color:''});
+  const ch=(arr,sel)=>arr.map(t=>'<button class="chip'+(t===sel?' on':'')+'" data-v="'+esc(t)+'">'+esc(t)+'</button>').join('');
+  abrir('<h2>'+(x?'Editar':'Subir al clóset')+'</h2><p class="lead">'+(x?'Cambia lo que quieras y guarda.':'Foto y talla, y listo. Lo demás es opcional.')+'</p>'+
+    '<div class="seg" id="fTipo">'+TIPOS.map(t=>'<button data-v="'+t+'"'+(t===S.tipo?' class="on"':'')+'>'+IC[t].replace(/26/g,'20')+t+'</button>').join('')+'</div>'+
+    '<div style="height:14px"></div><button class="subefoto" id="fFoto"></button>'+
+    '<div class="galeria" id="fGal" hidden></div><p class="hint" id="fHint" hidden>Toca una foto para hacerla portada. Hasta 6.</p>'+
     '<input type="file" id="fArchivo" accept="image/*" multiple hidden>'+
-    '<label class="l">Talla</label><div class="op" id="fTalla">'+CFG.tallas.map(t=>'<button class="chip" data-v="'+esc(t)+'">'+esc(t)+'</button>').join('')+'</div>'+
-    '<label class="l">Largo <span>· opcional</span></label><div class="op" id="fLargo">'+CFG.largos.map(t=>'<button class="chip" data-v="'+esc(t)+'">'+esc(t)+'</button>').join('')+'</div>'+
-    '<label class="l">Color <span>· opcional</span></label><div class="colores" id="fColor">'+Object.keys(COLORES).map(c=>'<button class="col" data-v="'+c+'"><i style="background:'+COLORES[c]+'"></i>'+c+'</button>').join('')+'</div>'+
+    '<label class="l">Talla</label><div class="tl" id="fTalla"><div class="op">'+ch(tLetra(),S.talla)+'</div>'+(tNum().length?'<div class="subl">En número</div><div class="op">'+ch(tNum(),S.talla)+'</div>':'')+'</div>'+
+    '<label class="l">Largo <span>· opcional</span></label><div class="op" id="fLargo">'+ch(CFG.largos,S.largo)+'</div>'+
+    '<label class="l">Color <span>· opcional</span></label><div class="colores" id="fColor">'+Object.keys(COLORES).map(c=>'<button class="col'+(c===S.color?' on':'')+'" data-v="'+c+'"><i style="background:'+COLORES[c]+'"></i>'+c+'</button>').join('')+'</div>'+
     '<label class="l" for="fDesc">Nombre <span>· opcional</span></label><input class="campo" id="fDesc" maxlength="80" placeholder="Ej. Satinado de tirantes">'+
     '<label class="l" for="fCom">Notas <span>· opcional</span></label><textarea class="campo" id="fCom" rows="2" maxlength="400" placeholder="Ej. Queda justo de busto, lavar en tintorería"></textarea>'+
-    '<label class="l" for="fDuena">¿De quién es?</label><select class="campo" id="fDuena">'+CFG.amigas.map(n=>'<option'+(n===YO?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select>'+
-    '<button class="btn b1" id="fGuardar">Subir al clóset</button>');
+    (x?'':'<label class="l" for="fDuena">¿De quién es?</label><select class="campo" id="fDuena">'+CFG.amigas.map(n=>'<option'+(n===YO?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select>')+
+    '<button class="btn b1" id="fGuardar">'+(x?'Guardar cambios':'Subir al clóset')+'</button>');
+  if(x){$('fDesc').value=x.desc||'';$('fCom').value=x.coment||''}
+  pintarGal();
 }
 function comprimir(f){
   return new Promise(ok=>{const im=new Image(),u=URL.createObjectURL(f);
@@ -460,15 +494,21 @@ function pintarGal(){
   b.classList.remove('err');
   b.innerHTML='<img src="'+S.fotos[0].url+'" alt=""><span class="cambiar glass">'+(S.fotos.length<MAXF?'＋ Agregar más':'Portada')+'</span>';
   g.hidden=false;$('fHint').hidden=false;
-  g.innerHTML=S.fotos.map((f,i)=>'<div class="th"><img src="'+f.url+'" alt=""><button class="quitar" data-quitar="'+i+'" aria-label="Quitar foto">×</button>'+(i===0?'<em>Portada</em>':'')+'</div>').join('')+
+  g.innerHTML=S.fotos.map((f,i)=>'<div class="th"><img src="'+f.url+'" alt="" data-portada="'+i+'"><button class="quitar" data-quitar="'+i+'" aria-label="Quitar foto">×</button>'+(i===0?'<em>Portada</em>':'')+'</div>').join('')+
     (S.fotos.length<MAXF?'<button class="agregar" id="fMas"><b>+</b>Foto</button>':'');
 }
 function subir(){
   if(!S.fotos.length){$('fFoto').classList.add('err');$('fFoto').scrollIntoView({behavior:'smooth',block:'center'});return toast('Falta la foto')}
   if(!S.talla){$('fTalla').classList.add('err');$('fTalla').scrollIntoView({behavior:'smooth',block:'center'});return toast('Elige la talla')}
-  const b=$('fGuardar');b.disabled=true;b.textContent=S.fotos.length>1?'Subiendo '+S.fotos.length+' fotos…':'Subiendo…';
+  const b=$('fGuardar'),nNuevas=S.fotos.filter(f=>!f.id).length;b.disabled=true;b.textContent=nNuevas>1?'Subiendo '+nNuevas+' fotos…':EDIT?'Guardando…':'Subiendo…';
   const desc=$('fDesc').value.trim()||(S.tipo+' '+(S.color||'').toLowerCase()).trim();
-  api('agregar',{fotos:S.fotos.map(f=>f.b64),foto:S.fotos[0].b64,tipo:S.tipo,duena:$('fDuena').value,desc,color:S.color,talla:S.talla,largo:S.largo,coment:$('fCom').value})
+  if(EDIT){
+    const orden=[],nuevas=[];S.fotos.forEach(f=>{if(f.id)orden.push(f.id);else{orden.push('n:'+nuevas.length);nuevas.push(f.b64)}});
+    const id=EDIT;
+    return api('editar',id,{orden,nuevas,tipo:S.tipo,desc,color:S.color,talla:S.talla,largo:S.largo,coment:$('fCom').value})
+      .then(r=>{ITEMS=r;cerrar();pintar();verDet(id);toast('Cambios guardados')}).catch(e=>{fallo(e);b.textContent='Guardar cambios'});
+  }
+  api('agregar',{fotos:S.fotos.map(f=>f.b64),tipo:S.tipo,duena:$('fDuena').value,desc,color:S.color,talla:S.talla,largo:S.largo,coment:$('fCom').value})
     .then(r=>{ITEMS=r;cerrar();F.dispo=true;pintarFiltros();pintar();toast('Listo, ya está en el clóset')}).catch(e=>{fallo(e);b.textContent='Subir al clóset'});
 }
 function accion(id,estado,tiene,b){
@@ -489,7 +529,10 @@ document.addEventListener('click',e=>{
   if(t.closest('#filtros')){const k=t.dataset.k;if(k==='dispo')F.dispo=!F.dispo;else F[k]=F[k]===t.dataset.v?'':t.dataset.v;pintarFiltros();pintar();return}
   if(t.id==='limpiar'){F.tipo='';F.talla='';F.largo='';F.q='';$('q').value='';pintarFiltros();pintar();return}
   if(t.id==='verTodos'){F.dispo=false;pintarFiltros();pintar();return}
-  if(t.id==='yoBtn'||t.matches('[data-yo]'))return hojaQuien(false);
+  if(t.id==='yoBtn'||t.matches('[data-perfil]'))return hojaPerfil();
+  if(t.matches('[data-yo]'))return hojaQuien(false);
+  if(t.matches('[data-irmio]')){cerrar();return cambiarVista('mio')}
+  if(t.matches('[data-editar]')){const x=ITEMS.find(i=>i.id===actual);if(x)hojaSubir(x);return}
   if(t.dataset.soy){YO=t.dataset.soy;guardar('yo',YO);pintarYo();pintar();if(!TELS[YO]&&!leer('noTel'+YO)){hojaTel(true);guardar('noTel'+YO,'1')}else{cerrar();toast('Hola, '+YO)}return}
   if(t.matches('[data-tel]'))return hojaTel(false);
   if(t.matches('[data-telok]'))return guardarTel($('tTel').value,t);
@@ -503,7 +546,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.quitar!==undefined){S.fotos.splice(+t.dataset.quitar,1);return pintarGal()}
   if(t.matches('[data-masfotos]')){let i=$('dArchivo');if(!i){i=document.createElement('input');i.type='file';i.accept='image/*';i.multiple=true;i.id='dArchivo';i.hidden=true;document.body.appendChild(i)}i.value='';i.click();return}
   if(t.closest('#fTipo')){S.tipo=t.dataset.v;t.parentNode.querySelectorAll('button').forEach(c=>c.classList.toggle('on',c===t));return}
-  if(t.closest('#fTalla')){S.talla=t.dataset.v;$('fTalla').classList.remove('err');t.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===t));return}
+  if(t.closest('#fTalla')){S.talla=t.dataset.v;$('fTalla').classList.remove('err');$('fTalla').querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===t));return}
   if(t.closest('#fLargo')){S.largo=S.largo===t.dataset.v?'':t.dataset.v;t.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.v===S.largo));return}
   if(t.closest('#fColor')){S.color=S.color===t.dataset.v?'':t.dataset.v;t.parentNode.querySelectorAll('.col').forEach(c=>c.classList.toggle('on',c.dataset.v===S.color));return}
   if(t.id==='fGuardar')return subir();
@@ -513,7 +556,9 @@ document.addEventListener('keydown',e=>{
   if(e.target.id==='tTel'&&e.key==='Enter'){e.preventDefault();guardarTel(e.target.value);return}
   if(e.key==='Escape'){if($('sheet').classList.contains('open')&&!$('sheet').querySelector('.x[hidden]'))cerrar();else if($('det').classList.contains('open'))cerrarDet()}
 });
+document.addEventListener('click',e=>{const p=e.target.closest('[data-portada]');if(!p)return;const i=+p.dataset.portada;if(i>0){S.fotos.unshift(S.fotos.splice(i,1)[0]);pintarGal();toast('Nueva portada')}});
 document.addEventListener('change',async e=>{
+  if(e.target.id==='tPais'){const t=$('tTel');if(t)t.placeholder=e.target.value==='52'?'55 1234 5678':'Número';return}
   if(e.target.id==='fArchivo'&&e.target.files.length){await leerFotos(e.target.files);e.target.value='';return}
   if(e.target.id==='dArchivo'&&e.target.files.length){
     const x=ITEMS.find(i=>i.id===actual);if(!x)return;const ya=(x.fotos||[]).length,lib=6-ya;
