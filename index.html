@@ -2,6 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://drive.google.com https://*.googleusercontent.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>la unión · clóset de vestidos</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -166,6 +168,8 @@ label.l span{font-weight:400;letter-spacing:0;text-transform:none}
 textarea.campo{resize:none}
 .op.err .chip,.tl.err .chip{box-shadow:0 0 0 1.5px #C9A0A0}
 .tl .op+.subl{margin-top:12px}
+.kerr{color:#A0524F;font-size:14px;margin:10px 2px 0}
+#kClave{margin-top:6px}
 .subl{font-size:12px;color:var(--mute);margin:0 2px 8px}
 .tg{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-bottom:8px}
 .tg .col{display:flex;flex-direction:column;gap:6px}
@@ -304,9 +308,9 @@ const F={dispo:true,tipo:'',talla:'',largo:'',q:''};
 $('logo').innerHTML='<path d="'+LOGO_FILL+'" fill="currentColor"/><path d="'+LOGO_U+'" fill="none" stroke="currentColor" stroke-width="72" stroke-linecap="round" stroke-linejoin="round"/>';
 
 function api(fn,...args){
-  return fetch(API,{method:'POST',body:JSON.stringify({fn,args})})
+  return fetch(API,{method:'POST',body:JSON.stringify({fn,args,k:leer('clave'),yo:YO})})
     .catch(()=>{throw new Error('Sin conexión, intenta otra vez')})
-    .then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.error);return j.data});
+    .then(r=>r.json()).then(j=>{if(!j.ok){const e=new Error(j.error);e.code=j.code;if(j.code==='CLAVE'){guardar('clave','');hojaClave(leer('claveMala')?j.error:'')}throw e}return j.data});
 }
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2600)}
 function fallo(e){toast((e&&e.message)||'Algo falló, intenta otra vez');document.querySelectorAll('.btn').forEach(b=>b.disabled=false)}
@@ -417,6 +421,17 @@ function abrir(html){$('sheet').innerHTML='<div class="asa"></div><button class=
 function cerrar(){$('velo').classList.remove('open');$('sheet').classList.remove('open')}
 function cerrarDet(){$('det').classList.remove('open');cerrarVisor()}
 
+function hojaClave(msg){
+  abrir('<h2>Clave del grupo</h2><p class="lead">Para que solo nosotras veamos el clóset. Te la pasa Reyna por WhatsApp y solo se pide una vez en este cel.</p>'+
+    '<input id="kClave" class="campo" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="60" placeholder="Escribe la clave">'+
+    (msg?'<p class="kerr">'+esc(msg)+'</p>':'')+'<button class="btn b1" data-clave>Entrar</button>');
+  $('sheet').querySelector('.x').hidden=true;setTimeout(()=>{const i=$('kClave');if(i)i.focus()},300);
+}
+function entrarClave(b){
+  const v=($('kClave')||{}).value||'';if(v.replace(/[^a-z0-9]/gi,'').length<4)return toast('Escribe la clave');
+  if(b){b.disabled=true;b.textContent='Revisando…'}guardar('clave',v.trim());guardar('claveMala','1');
+  api('iniciar').then(r=>{guardar('claveMala','');cerrar();listo(r)}).catch(e=>{if(e.code!=='CLAVE')fallo(e)});
+}
 function hojaQuien(obligatorio){
   abrir('<h2>¿Quién eres?</h2><p class="lead">Así sabemos cuáles vestidos son tuyos. Se guarda en este cel.</p><div class="nombres">'+
     CFG.amigas.map(n=>'<button class="nom'+(n===YO?' on':'')+'" data-soy="'+esc(n)+'">'+av(n)+esc(n)+'</button>').join('')+'</div>');
@@ -440,6 +455,8 @@ function guardarTel(v,b){
   if(b)b.disabled=true;
   api('guardarTel',YO,loc?code+loc:'').then(r=>{TELS=r;cerrar();pintar();toast(loc?'Listo, ya te pueden escribir':'Quitamos tu número')}).catch(fallo);
 }
+
+function abrirWa(x,tel,tarde){tel=String(tel||'').replace(/\D/g,'');if(!tel)return;const m='¡Hola '+x.duena+'! Vi en el clóset tu '+(x.desc||tipo(x)).toLowerCase()+(x.color?' ('+x.color.toLowerCase()+')':'')+', talla '+tallaLarga(x.talla)+'. ¿Me lo prestas?';const u='https://wa.me/'+tel+'?text='+encodeURIComponent(m);if(tarde){location.href=u;return}const w=window.open(u,'_blank');if(!w)location.href=u}
 
 /* ---------- Detalle ---------- */
 function verDet(id){
@@ -617,11 +634,12 @@ document.addEventListener('click',e=>{
   if(t.matches('[data-editar]')){const x=ITEMS.find(i=>i.id===actual);if(x)hojaSubir(x);return}
   if(t.dataset.soy){YO=t.dataset.soy;guardar('yo',YO);pintarYo();pintar();if(!TELS[YO]&&!leer('noTel'+YO)){hojaTel(true);guardar('noTel'+YO,'1')}else{cerrar();toast('Hola, '+YO)}return}
   if(t.matches('[data-tel]'))return hojaTel(false);
+  if(t.matches('[data-clave]'))return entrarClave(t);
   if(t.matches('[data-telok]'))return guardarTel($('tTel').value,t);
   if(t.matches('[data-telborrar]'))return guardarTel('',t);
   if(t.dataset.dev){e.stopPropagation();const x=ITEMS.find(i=>i.id===t.dataset.dev);return accion(x.id,'Disponible',x.duena,t)}
   if(t.dataset.acc){const [es,ti]=t.dataset.acc.split('|');return accion(actual,es,ti,t)}
-  if(t.dataset.wa){const x=ITEMS.find(i=>i.id===t.dataset.wa);const tel=TELS[x.duena];if(!tel)return;const m='¡Hola '+x.duena+'! Vi en el clóset tu '+(x.desc||tipo(x)).toLowerCase()+(x.color?' ('+x.color.toLowerCase()+')':'')+', talla '+tallaLarga(x.talla)+'. ¿Me lo prestas?';const u='https://wa.me/'+tel+'?text='+encodeURIComponent(m);const w=window.open(u,'_blank');if(!w)location.href=u;return}
+  if(t.dataset.wa){const x=ITEMS.find(i=>i.id===t.dataset.wa);if(!x||!TELS[x.duena])return;if(TELS[x.duena]===true){t.disabled=true;api('telDe',x.duena).then(n=>{t.disabled=false;abrirWa(x,n,true)}).catch(fallo);return}abrirWa(x,TELS[x.duena]);return}
   if(t.dataset.borrar){const id=t.dataset.borrar;t.closest('details').innerHTML='<p style="margin:12px 0 0;font-size:14px">¿Seguro? Se borra para todas.</p><button class="btn b1" style="background:#A24B4B" data-borrarya="'+esc(id)+'">Sí, eliminar</button><button class="btn b2" data-atras>Mejor no</button>';return}
   if(t.dataset.borrarya){t.disabled=true;api('eliminar',t.dataset.borrarya).then(r=>{ITEMS=r;cerrarDet();pintar();toast('Eliminado')}).catch(fallo);return}
   if(t.id==='fFoto'||t.id==='fMas'){if(S.fotos.length>=MAXF)return toast('Máximo '+MAXF+' fotos');return $('fArchivo').click()}
@@ -636,6 +654,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{
   if(e.target.id==='tTel'&&e.key==='Enter'){e.preventDefault();guardarTel(e.target.value);return}
+  if(e.target.id==='kClave'&&e.key==='Enter'){e.preventDefault();entrarClave($('sheet').querySelector('[data-clave]'));return}
   if(e.key==='Escape'&&$('visor').classList.contains('open')){cerrarVisor();return}
   if(e.key==='Escape'){if($('sheet').classList.contains('open')&&!$('sheet').querySelector('.x[hidden]'))cerrar();else if($('det').classList.contains('open'))cerrarDet()}
 });
@@ -668,8 +687,9 @@ if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!esApp)setTimeout(()=>verInst(
 
 /* ---------- Inicio ---------- */
 pintarYo();pintar();
-api('iniciar').then(r=>{CFG=r.cfg;ITEMS=r.items;TELS=r.tels||{};cargado=true;if(CFG.amigas.indexOf(YO)<0)YO='';pintarYo();pintarFiltros();pintar();if(!YO)hojaQuien(true)})
-  .catch(e=>{$('grid').innerHTML=vacio('No pudimos cargar el clóset','Revisa tu internet e intenta de nuevo.',false,'<button class="chip on" onclick="location.reload()">Reintentar</button>')});
+function listo(r){CFG=r.cfg;ITEMS=r.items;TELS=r.tels||{};cargado=true;if(CFG.amigas.indexOf(YO)<0)YO='';pintarYo();pintarFiltros();pintar();if(!YO)hojaQuien(true)}
+api('iniciar').then(listo)
+  .catch(e=>{if(e.code==='CLAVE')return;$('grid').innerHTML=vacio('No pudimos cargar el clóset','Revisa tu internet e intenta de nuevo.',false,'<button class="chip on" onclick="location.reload()">Reintentar</button>')});
 }
 </script>
 </body>
